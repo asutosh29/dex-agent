@@ -1,1 +1,1 @@
-export * from "./weatherTool"
+export * from "./weatherTool";
