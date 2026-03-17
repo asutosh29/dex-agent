@@ -4,13 +4,7 @@ import { config } from "dotenv";
 import { weatherTool } from "../tools";
 import { SYSTEM_PROMPT } from "../prompts";
 config();
-
-const MOONSHOT_LLM = "moonshotai/kimi-k2-instruct-0905";
-
-const llm = new ChatGroq({
-  model: MOONSHOT_LLM,
-});
-
+import { llamaLLM as llm } from "../llms";
 const tools = [weatherTool];
 
 export const agent = createAgent({

@@ -1,7 +1,8 @@
 {
   "node_version": "20",
   "graphs": {
-    "agent": "./src/agents/react_agent.ts:agent"
+    "agent": "./src/agents/react_agent.ts:agent",
+    "dex-agent": "./src/agents/dex_agent.ts:agent"
   },
   "env": ".env",
   "dependencies": ["."],
