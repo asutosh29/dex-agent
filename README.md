@@ -93,12 +93,47 @@ Keep your prompt definitions in `src/prompts/`. The default system prompt lives 
 
 Keep your tools in `src/tools/`. The included `weatherTool.ts` file is only an example and can be replaced with your own tool implementations.
 
-## Development Notes
+## Scripts
 
-- Add tests as needed in `tests/`.
-- `scripts/` to store custom scrips.
+### Dev
 
-## Formatting
+Start the LangGraph development server:
+
+```bash
+bun run dev
+```
+
+### Tests
+
+Tests live in the `tests/` directory. To add a new test:
+
+1. Create a file under `tests/` with the `.test.ts` extension, e.g. `tests/myTool.test.ts`.
+2. Write your tests using vitest:
+
+```typescript
+test("Testing create memory tool", async () => {
+  expect(
+    await testAgent.invoke(
+      {
+        messages: [
+          new HumanMessage("How many r's in strawberry? Only reply in number."),
+        ],
+      },
+      { context: { user_id: "1" } }
+    )
+  ).toBe("3");
+});
+```
+
+3. Run all tests with:
+
+```bash
+bun run test
+```
+
+`NOTE:` Use `bun run test` since, `bun test` uses it's own test suite.
+
+### Format
 
 Format the repository with:
 
@@ -106,11 +141,18 @@ Format the repository with:
 bun run format
 ```
 
+### Format Check
+
 Check formatting with:
 
 ```bash
 bun run format:check
 ```
+
+## Development Notes
+
+- Add tests as needed in `tests/`.
+- `scripts/` to store custom scrips.
 
 ## Extending The Project
 
