@@ -24,7 +24,7 @@ const contextSchema = z.object({
 });
 
 // Create Agent with the mock llm
-const testAgent = createAgent({
+export const testAgent = createAgent({
   model: toolTestingModel,
   tools: [createMemory],
   contextSchema: contextSchema,
@@ -38,4 +38,4 @@ async function test() {
     { context: { user_id: "1" } }
   );
 }
-test();
+// test();
