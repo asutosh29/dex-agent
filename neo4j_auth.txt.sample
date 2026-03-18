@@ -1,0 +1,5 @@
+# Store the password here
+# eg.
+# neo4j/your_password
+
+# NOTE: Since this a text file remove any test other than the password!

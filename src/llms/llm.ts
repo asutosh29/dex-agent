@@ -3,6 +3,7 @@ import { AIMessage, fakeModel } from "langchain";
 
 export const MOONSHOT_LLM = "moonshotai/kimi-k2-instruct-0905";
 export const LLAMA_LLM = "llama-3.3-70b-versatile";
+export const GPT_OSS_LLM = "openai/gpt-oss-120b";
 
 export const moonShotLLM = new ChatGroq({
   model: MOONSHOT_LLM,

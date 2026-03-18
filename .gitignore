@@ -39,3 +39,14 @@ report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
 
 # Qdrant storage
 qdrant_storage
+
+# Neo4j
+neo4j_auth.txt
+
+# mem0 sqlite history
+.mem0
+
+# db
+*.db
+
+

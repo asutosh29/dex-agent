@@ -6,6 +6,9 @@
   "scripts": {
     "dev": "bunx @langchain/langgraph-cli dev",
     "mem:up": "docker compose -f docker/docker-compose.qdrant.yaml up -d",
+    "mem:down": "docker compose -f docker/docker-compose.qdrant.yaml down",
+    "graph:up": "docker compose -f docker/docker-compose.neo4j.yaml up -d",
+    "graph:down": "docker compose -f docker/docker-compose.neo4j.yaml down",
     "format": "prettier --write  \"**/*.{ts,tsx,js,jsx,json,md,mdx,css}\"",
     "format:check": "prettier --check  \"**/*.{ts,tsx,js,jsx,json,md,mdx,css}\"",
     "lint-staged": "lint-staged",
