@@ -4,7 +4,7 @@ config();
 import { moonShotLLM as llm } from "../llms";
 import { createMemory, searchMemories } from "../tools";
 import * as z from "zod";
-import { MemorySaver, MessagesValue, StateSchema } from "@langchain/langgraph";
+import { MessagesValue, StateSchema } from "@langchain/langgraph";
 import { MEMORY_PROMPT } from "../prompts/MEMORY_PROMPT";
 const tools = [createMemory, searchMemories];
 

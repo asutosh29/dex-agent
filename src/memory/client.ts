@@ -18,15 +18,13 @@ const mem0config: MemoryConfig = {
     },
   },
   vectorStore: {
-    provider: "supabase",
+    provider: "qdrant",
     config: {
       collectionName: "memories",
       embeddingModelDims: 1536,
-      supabaseUrl: process.env.SUPABASE_URL || "",
-      supabaseKey: process.env.SUPABASE_KEY || "",
-      tableName: "memories",
+      host: "localhost",
+      port: 6333,
     },
   },
 };
-
 export const mem0client = new Memory(mem0config);

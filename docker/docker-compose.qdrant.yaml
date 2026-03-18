@@ -1,0 +1,13 @@
+services:
+  qdrant:
+    image: qdrant/qdrant:latest
+    container_name: qdrant
+    ports:
+      # HTTP API and web UI
+      - "6333:6333"
+      # gRPC API
+      - "6334:6334"
+    volumes:
+      # Persist data to a local directory named 'qdrant_storage'
+      - ../qdrant_storage:/qdrant/storage
+    restart: unless-stopped

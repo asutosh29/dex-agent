@@ -36,3 +36,6 @@ report.[0-9]_.[0-9]_.[0-9]_.[0-9]_.json
 
 # LangGraph API
 .langgraph_api
+
+# Qdrant storage
+qdrant_storage

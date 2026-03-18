@@ -1,6 +1,6 @@
 import { mem0client } from "../../src/memory/client";
 
-const TEST_USER_ID = "test-user-1";
+const TEST_USER_ID = "test-1";
 
 export const addMemories = async () => {
   try {

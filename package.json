@@ -5,6 +5,7 @@
   "private": true,
   "scripts": {
     "dev": "bunx @langchain/langgraph-cli dev",
+    "mem:up": "docker compose -f docker/docker-compose.qdrant.yaml up -d",
     "format": "prettier --write  \"**/*.{ts,tsx,js,jsx,json,md,mdx,css}\"",
     "format:check": "prettier --check  \"**/*.{ts,tsx,js,jsx,json,md,mdx,css}\"",
     "lint-staged": "lint-staged",
