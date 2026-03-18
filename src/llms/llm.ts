@@ -1,7 +1,8 @@
 import { ChatGroq } from "@langchain/groq";
+import { AIMessage, fakeModel } from "langchain";
 
-const MOONSHOT_LLM = "moonshotai/kimi-k2-instruct-0905";
-const LLAMA_LLM = "llama-3.3-70b-versatile";
+export const MOONSHOT_LLM = "moonshotai/kimi-k2-instruct-0905";
+export const LLAMA_LLM = "llama-3.3-70b-versatile";
 
 export const moonShotLLM = new ChatGroq({
   model: MOONSHOT_LLM,
@@ -9,3 +10,15 @@ export const moonShotLLM = new ChatGroq({
 export const llamaLLM = new ChatGroq({
   model: LLAMA_LLM,
 });
+
+export const memLlm = fakeModel().respond(
+  new AIMessage({
+    tool_calls: [
+      {
+        type: "tool_call",
+        name: "create_memory",
+        args: {},
+      },
+    ],
+  })
+);

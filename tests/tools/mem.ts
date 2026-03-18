@@ -1,6 +1,7 @@
 import { AIMessage, createAgent, fakeModel, HumanMessage } from "langchain";
 import { createMemory } from "../../src/tools";
 import * as z from "zod";
+import { agent } from "../../src/agents/memory_agent";
 
 // Add the args for tools to test here
 const toolTestingModel = fakeModel().respond(
@@ -30,12 +31,13 @@ export const testAgent = createAgent({
   contextSchema: contextSchema,
 });
 
-async function test() {
-  testAgent.invoke(
+export async function testCustomState() {
+  agent.invoke(
     {
       messages: [new HumanMessage(" hi ther")],
+      count: 1,
     },
-    { context: { user_id: "1" } }
+    { context: { boo: "1" } }
   );
 }
 // test();
