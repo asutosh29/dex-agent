@@ -1,13 +1,27 @@
 # Dex Agent
 
-Dex Agent is a small Bun-based LangGraph starter project. It is designed to be easy to run, reuse, and customize by swapping in your own agents, prompts, and tools.
+Dex Agent is a Bun-based LangGraph project for experimenting with multiple agent patterns:
 
-## What It Does
+- a basic ReAct agent with a sample weather tool
+- a memory-enabled agent backed by mem0 + Qdrant + Neo4j
+- a Dex MCP-powered agent that loads remote tools dynamically
 
-- Creates a LangGraph agent from `src/agents/react_agent.ts`.
-- Uses `ChatGroq` as the default model provider.
-- Registers one example tool, `weather_tool`, to demonstrate tool wiring.
-- Loads environment variables from `.env` using `dotenv`.
+The default graph exposed in `langgraph.json` is the memory agent.
+
+## Features
+
+- `memory_agent`: persistent user memory with `create_memory` and `search_memories`
+- `react_agent`: simple weather demo tool setup
+- `dex_agent`: MCP client integration for Dex tools, with summarization middleware
+- Bun + TypeScript + Vitest project structure
+- Docker compose helpers for local Qdrant and Neo4j services
+
+## Requirements
+
+- Bun
+- Node.js 20 (for LangGraph tooling compatibility)
+- Docker (for local memory backends)
+- API keys for the providers you use
 
 ## Project Layout
 
@@ -16,18 +30,19 @@ Dex Agent is a small Bun-based LangGraph starter project. It is designed to be e
 |- langgraph.json
 |- src/
 |  |- agents/
+|  |  |- memory_agent.ts
 |  |  |- react_agent.ts
+|  |  |- dex_agent.ts
+|  |- llms/
+|  |- mcp/
+|  |- memory/
 |  |- prompts/
-|  |  |- SYSTEM_PROMPT.ts
 |  |- tools/
-|     |- weatherTool.ts
+|- docker/
+|  |- docker-compose.qdrant.yaml
+|  |- docker-compose.neo4j.yaml
+|- tests/
 ```
-
-## Requirements
-
-- Bun
-- Node.js 20 or compatible runtime support for the LangGraph tooling
-- A Groq API key
 
 ## Setup
 
@@ -37,13 +52,55 @@ Install dependencies:
 bun install
 ```
 
-Create a `.env` file in the repository root:
+Create `.env` in the repository root.
+
+Minimum for all agents:
 
 ```env
 GROQ_API_KEY=your_groq_api_key
 ```
 
-The agent calls `ChatGroq`, so `GROQ_API_KEY` must be available before you start the dev server.
+Additional variables for the memory stack (`memory_agent`):
+
+```env
+# mem0 graph store
+NEO4J_URL=bolt://localhost:7687
+NEO4J_USERNAME=neo4j
+NEO4J_PASSWORD=your_neo4j_password
+
+# mem0 local history sqlite path
+MEM0_DIR=./mem0/memory.db
+
+# embedder used by mem0
+GEMINI_API_KEY=your_gemini_api_key
+```
+
+Additional variable for Dex MCP tools (`dex_agent`):
+
+```env
+DEX_API_KEY=your_dex_api_key
+```
+
+## Start Local Services
+
+Start Qdrant:
+
+```bash
+bun run mem:up
+```
+
+Start Neo4j:
+
+```bash
+bun run graph:up
+```
+
+Stop services:
+
+```bash
+bun run mem:down
+bun run graph:down
+```
 
 ## Run Locally
 
@@ -59,106 +116,77 @@ This runs:
 bunx @langchain/langgraph-cli dev
 ```
 
-The graph configuration lives in `langgraph.json` and currently exposes one graph:
+## Graph Configuration
 
-- `agent` -> `./src/agents/react_agent.ts:agent`
+The active graph is configured in `langgraph.json`:
 
-In that mapping:
+- `agent` -> `./src/agents/memory_agent.ts:agent`
 
-- the `agent` on the left is the graph name that shows up in the LangGraph server
-- `./src/agents/react_agent.ts` is the file path
-- the `agent` on the right side of the `:` is the exported graph variable from that file
+In this mapping:
 
-When you customize this project, keep your code organized by responsibility:
+- left side (`agent`) is the graph name shown by the LangGraph server
+- file path points to the module that exports the graph
+- right side (`:agent`) is the exported variable name
 
-- place agent definitions in `src/agents/`
-- place prompt files in `src/prompts/`
-- place tools in `src/tools/`
+To switch agents, update this mapping to another file in `src/agents/`.
 
-## How The Agent Is Wired
+## Agent Notes
 
-### Agent
+### `memory_agent`
 
-The main graph is defined in `src/agents/react_agent.ts`. It:
+- Uses `moonShotLLM` from `src/llms/llm.ts`
+- Uses `MEMORY_PROMPT`
+- Registers tools from `src/tools/memory.ts`
+- Defines a state schema requiring:
 
-- creates a `ChatGroq` model instance
-- registers the available tools
-- exports the LangChain agent as `agent`
+```ts
+{
+  messages: BaseMessage[];
+  user_id: string;
+}
+```
 
-### Prompt
+When invoking this graph directly, include `user_id` in state input.
 
-Keep your prompt definitions in `src/prompts/`. The default system prompt lives in `src/prompts/SYSTEM_PROMPT.ts`.
+### `react_agent`
 
-### Tools
+- Uses `llamaLLM`
+- Uses `SYSTEM_PROMPT`
+- Registers `weather_tool` from `src/tools/weatherTool.ts`
 
-Keep your tools in `src/tools/`. The included `weatherTool.ts` file is only an example and can be replaced with your own tool implementations.
+### `dex_agent`
+
+- Uses MCP tools from `src/mcp/client.ts`
+- Uses `DEX_PROMPT`
+- Includes summarization middleware for longer conversations
 
 ## Scripts
 
-### Dev
+- `bun run dev`: start LangGraph dev server
+- `bun run mem:up`: start Qdrant
+- `bun run mem:down`: stop Qdrant
+- `bun run graph:up`: start Neo4j
+- `bun run graph:down`: stop Neo4j
+- `bun run test`: run Vitest tests
+- `bun run format`: format repo with Prettier
+- `bun run format:check`: verify formatting
 
-Start the LangGraph development server:
+`NOTE:` Prefer `bun run test` in this repo because `bun test` uses Bun's native test runner, while this project uses Vitest.
 
-```bash
-bun run dev
-```
+## Testing
 
-### Tests
+Tests live under `tests/`.
 
-Tests live in the `tests/` directory. To add a new test:
-
-1. Create a file under `tests/` with the `.test.ts` extension, e.g. `tests/myTool.test.ts`.
-2. Write your tests using vitest:
-
-```typescript
-test("Testing create memory tool", async () => {
-  expect(
-    await testAgent.invoke(
-      {
-        messages: [
-          new HumanMessage("How many r's in strawberry? Only reply in number."),
-        ],
-      },
-      { context: { user_id: "1" } }
-    )
-  ).toBe("3");
-});
-```
-
-3. Run all tests with:
+Run all tests:
 
 ```bash
-bun run test
+bun test
 ```
-
-`NOTE:` Use `bun run test` since, `bun test` uses it's own test suite.
-
-### Format
-
-Format the repository with:
-
-```bash
-bun run format
-```
-
-### Format Check
-
-Check formatting with:
-
-```bash
-bun run format:check
-```
-
-## Development Notes
-
-- Add tests as needed in `tests/`.
-- `scripts/` to store custom scrips.
 
 ## Extending The Project
 
-To add new capabilities:
-
-1. Add a new tool under `src/tools/` and re-export it from `src/tools/index.ts`.
-2. Add new agents `src/agents`.
-3. Update the system prompt so tool usage instructions stay aligned with the code.
-4. If you add more graphs, register them in `langgraph.json`.
+1. Add a tool under `src/tools/` and re-export it in `src/tools/index.ts`.
+2. Add or modify prompts under `src/prompts/`.
+3. Add or modify agents under `src/agents/`.
+4. Point `langgraph.json` to the graph you want to expose.
+5. Add tests in `tests/` for new agent/tool behavior.
