@@ -1,10 +1,8 @@
 import { tool, type ToolRuntime } from "langchain";
 import * as z from "zod";
-import { type memoryStateType } from "../agents/memory_agent";
-import { convertLgMessageToMem0, formatLgMessageToString } from "./utils";
+import { convertLgMessageToMem0 } from "./utils";
 import { mem0client } from "../memory/client";
-import * as fs from "fs";
-import { resourceUsage } from "process";
+import type { dexStateType } from "../agents/dex_agent";
 
 // const USER_ID = "test-1";
 
@@ -18,7 +16,7 @@ Call this tool and tool will save memories for later retrieval
 `;
 
 export const createMemory = tool(
-  async ({}, config: ToolRuntime<memoryStateType>) => {
+  async ({}, config: ToolRuntime<dexStateType>) => {
     try {
       const userId = config.state.user_id;
       const pastMessages = config.state.messages.slice(-3);
@@ -46,7 +44,7 @@ If the result returned is not relevant to the question asked then feel free to c
 `;
 
 export const searchMemories = tool(
-  async ({ query }, config: ToolRuntime<memoryStateType>) => {
+  async ({ query }, config: ToolRuntime<dexStateType>) => {
     try {
       const userId = config.state.user_id;
       const { results } = await mem0client.search(query, {
@@ -73,3 +71,5 @@ export const searchMemories = tool(
     }),
   }
 );
+
+export default [searchMemories, createMemory];

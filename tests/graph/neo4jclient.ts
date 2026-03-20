@@ -1,5 +1,5 @@
 import { Memory, type MemoryConfig } from "mem0ai/oss";
-import { GPT_OSS_LLM, MOONSHOT_LLM } from "../../src/llms";
+import { GPT_OSS_LLM, LLAMA_LLM, MOONSHOT_LLM } from "../../src/llms";
 import { config } from "dotenv";
 config();
 
@@ -60,7 +60,7 @@ const mem0config: MemoryConfig = {
   llm: {
     provider: "groq",
     config: {
-      model: MOONSHOT_LLM,
+      model: GPT_OSS_LLM,
     },
   },
   enableGraph: true,
@@ -74,7 +74,7 @@ const mem0config: MemoryConfig = {
     llm: {
       provider: "groq",
       config: {
-        model: MOONSHOT_LLM,
+        model: GPT_OSS_LLM,
       },
     },
     customPrompt: GRAPH_PROMPT, // Add enforce JSON prompt to fix parsing error
