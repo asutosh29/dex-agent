@@ -8,9 +8,10 @@ import { MessagesValue, StateSchema } from "@langchain/langgraph";
 import memTools from "../tools/memory";
 config();
 import * as z from "zod";
+import { tavilySearchTool } from "../tools";
 
 const dexTools = await mcpClient.getTools();
-const tools = [...dexTools, ...memTools, streamData];
+const tools = [...dexTools, ...memTools,tavilySearchTool, streamData];
 
 export const dexState = new StateSchema({
   messages: MessagesValue,
