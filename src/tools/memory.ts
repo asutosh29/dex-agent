@@ -51,6 +51,9 @@ export const searchMemories = tool(
         userId,
         limit: 5,
       });
+      if (results.length === 0) {
+        return "No memories found. Use the create_memory tool to add memories if any";
+      }
       let relevantMemory = "";
       results.forEach((result) => {
         const memory = `Memory: ${result.memory}\nScore: ${result.score}\nCreated At: ${result.createdAt}\nUpdated At: ${result.updatedAt}\n\n`;

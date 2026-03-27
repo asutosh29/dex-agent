@@ -9,9 +9,10 @@ import memTools from "../tools/memory";
 config();
 import * as z from "zod";
 import { tavilySearchTool } from "../tools";
+import { logToolCallMiddleware } from "../middlewares/logToolCall";
 
 const dexTools = await mcpClient.getTools();
-const tools = [...dexTools, ...memTools,tavilySearchTool, streamData];
+const tools = [...dexTools, ...memTools, tavilySearchTool, streamData];
 
 export const dexState = new StateSchema({
   messages: MessagesValue,
@@ -32,6 +33,7 @@ export const agent = createAgent({
       trigger: { tokens: 4000 },
       keep: { messages: 20 },
     }),
+    logToolCallMiddleware,
   ],
   tools: tools,
   stateSchema: dexState as any, // as any is a fix!
